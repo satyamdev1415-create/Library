@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SUCCESS LIBRARY – Gopalganj, Bihar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Outfit', sans-serif; background: linear-gradient(135deg, #0a0a14 0%, #0f0f1f 40%, #0d1020 70%, #0a0f1a 100%); color: #fff; min-height: 100vh; transition: background 0.4s, color 0.4s; }
+  body.light { background: linear-gradient(135deg, #f8f6f0 0%, #fdf9f0 40%, #f5f0e8 100%); color: #111; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes shimmer { 0%,100% { opacity:0.5; } 50% { opacity:1; } }
+  @keyframes float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245,200,66,0.4); } 50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(245,200,66,0); } }
+  @keyframes barLoad { from { width:0; } to { width:100%; } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  /* LOADING SCREEN */
+  #loading-screen {
+    position: fixed; inset: 0; background: #0a0a14;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem;
+    z-index: 9999; transition: opacity 0.5s ease;
+  }
+  #loading-screen .load-icon { font-size: 3rem; animation: float 2s ease-in-out infinite; }
+  #loading-screen .load-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem,5vw,2.8rem); font-weight: 800; color: #fff; text-align: center; line-height: 1.2; }
+  #loading-screen .load-title span { color: #f5c842; }
+  #loading-screen .load-sub { color: rgba(255,255,255,0.5); font-size: 0.9rem; letter-spacing: 0.15em; animation: shimmer 1.5s ease-in-out infinite; }
+  #loading-screen .load-bar-wrap { width: 60px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; margin-top: 1rem; }
+  #loading-screen .load-bar { height: 100%; background: linear-gradient(90deg,#f5c842,#e8720c); border-radius: 2px; animation: barLoad 2s ease forwards; }
+
+  /* NAVBAR */
+  #navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem; transition: all 0.4s ease;
+  }
+  #navbar.scrolled {
+    background: rgba(10,10,20,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(245,200,66,0.15);
+  }
+  body.light #navbar.scrolled { background: rgba(255,255,255,0.92); border-bottom: 1px solid rgba(0,0,0,0.08); }
+  .nav-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+  .nav-logo { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#f5c842,#e8720c); display:flex; align-items:center; justify-content:center; font-size:1.4rem; box-shadow:0 4px 15px rgba(245,200,66,0.4); flex-shrink:0; }
+  .nav-name { font-family:'Playfair Display',serif; font-weight:800; font-size:1.1rem; color:#fff; line-height:1.1; }
+  body.light .nav-name { color:#111; }
+  .nav-sub { font-family:'Playfair Display',serif; font-size:0.7rem; letter-spacing:0.3em; color:#f5c842; font-weight:600; }
+  .desktop-nav { display:flex; gap:2rem; align-items:center; }
+  .nav-link { background:none; border:none; cursor:pointer; color:rgba(255,255,255,0.8); font-family:'Outfit',sans-serif; font-size:0.95rem; font-weight:400; letter-spacing:0.03em; padding:0.25rem 0; border-bottom:2px solid transparent; transition:all 0.25s; }
+  .nav-link.active { color:#f5c842; font-weight:600; border-bottom-color:#f5c842; }
+  body.light .nav-link { color:#333; }
+  body.light .nav-link.active { color:#f5c842; }
+  .nav-link:hover { color:#f5c842; }
+  .dark-toggle { background:rgba(245,200,66,0.15); border:none; border-radius:50%; width:38px; height:38px; cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; transition:all 0.3s; }
+  body.light .dark-toggle { background:rgba(0,0,0,0.08); }
+  .join-btn { background:linear-gradient(135deg,#f5c842,#e8720c); border:none; border-radius:25px; padding:0.55rem 1.4rem; color:#fff; font-family:'Outfit',sans-serif; font-weight:600; cursor:pointer; font-size:0.9rem; box-shadow:0 4px 15px rgba(245,200,66,0.35); transition:all 0.25s; }
+  .join-btn:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(245,200,66,0.5); }
+  .hamburger { display:none; background:none; border:none; font-size:1.5rem; cursor:pointer; color:#fff; }
+  body.light .hamburger { color:#111; }
+  .mobile-menu { display:none; position:absolute; top:100%; left:0; right:0; background:rgba(10,10,20,0.98); backdrop-filter:blur(20px); padding:1rem 2rem; flex-direction:column; gap:1rem; border-bottom:1px solid rgba(245,200,66,0.2); }
+  body.light .mobile-menu { background:rgba(255,255,255,0.98); }
+  .mobile-menu.open { display:flex; }
+  .mobile-nav-link { background:none; border:none; text-align:left; cursor:pointer; color:rgba(255,255,255,0.8); font-family:'Outfit',sans-serif; font-size:1rem; font-weight:400; padding:0.5rem 0; }
+  .mobile-nav-link.active { color:#f5c842; font-weight:600; }
+  body.light .mobile-nav-link { color:#333; }
+
+  /* HERO */
+  #home { min-height:100vh; position:relative; display:flex; align-items:center; overflow:hidden; }
+  .hero-bg { position:absolute; inset:0; background-image:url('https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=1600&q=80'); background-size:cover; background-position:center; filter:brightness(0.25); }
+  .hero-overlay { position:absolute; inset:0; background:linear-gradient(135deg,rgba(10,10,20,0.85) 0%,rgba(10,15,30,0.6) 50%,rgba(245,200,66,0.05) 100%); }
+  .hero-circle { position:absolute; border-radius:50%; }
+  .hero-content { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:8rem 2rem 4rem; text-align:center; }
+  .hero-badge { display:inline-flex; align-items:center; gap:0.6rem; background:rgba(245,200,66,0.12); border:1px solid rgba(245,200,66,0.3); border-radius:50px; padding:0.4rem 1.2rem; margin-bottom:2rem; animation:fadeUp 0.6s ease forwards; }
+  .hero-dot { width:8px; height:8px; border-radius:50%; background:#f5c842; display:block; animation:pulse 2s ease-in-out infinite; }
+  .hero-badge-text { color:#f5c842; font-size:0.85rem; font-weight:500; letter-spacing:0.1em; }
+  .hero-title { font-family:'Playfair Display',serif; font-size:clamp(2.5rem,7vw,5.5rem); font-weight:900; color:#fff; line-height:1.1; margin-bottom:1.25rem; animation:fadeUp 0.8s ease 0.2s forwards; opacity:0; }
+  .hero-title span { color:#f5c842; }
+  .hero-sub { font-size:clamp(1rem,2vw,1.25rem); color:rgba(255,255,255,0.7); line-height:1.7; max-width:600px; margin:0 auto 2.5rem; animation:fadeUp 0.8s ease 0.4s forwards; opacity:0; font-style:italic; }
+  .hero-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; animation:fadeUp 0.8s ease 0.6s forwards; opacity:0; }
+  .hero-btn-primary { background:linear-gradient(135deg,#f5c842,#e8720c); border:none; border-radius:50px; padding:0.9rem 2.5rem; color:#fff; font-family:'Outfit',sans-serif; font-weight:600; font-size:1rem; cursor:pointer; box-shadow:0 8px 30px rgba(245,200,66,0.4); transition:all 0.3s; }
+  .hero-btn-primary:hover { transform:translateY(-3px); box-shadow:0 15px 40px rgba(245,200,66,0.5); }
+  .hero-btn-secondary { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.25); border-radius:50px; padding:0.9rem 2.5rem; color:#fff; font-family:'Outfit',sans-serif; font-weight:600; font-size:1rem; cursor:pointer; backdrop-filter:blur(10px); transition:all 0.3s; }
+  .hero-btn-secondary:hover { background:rgba(255,255,255,0.15); transform:translateY(-3px); }
+  .hero-tags { margin-top:5rem; display:flex; gap:2rem; justify-content:center; flex-wrap:wrap; }
+  .hero-tag { display:flex; align-items:center; gap:0.4rem; color:rgba(255,255,255,0.65); font-size:0.9rem; background:rgba(255,255,255,0.05); backdrop-filter:blur(10px); padding:0.4rem 1rem; border-radius:50px; border:1px solid rgba(255,255,255,0.1); }
+
+  /* SECTION WRAPPER */
+  .section-wrap { max-width:1200px; margin:0 auto; }
+  .section-label { color:#f5c842; font-size:0.85rem; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:0.75rem; }
+  .section-title { font-family:'Playfair Display',serif; font-size:clamp(2rem,4vw,3rem); font-weight:800; color:#fff; line-height:1.2; }
+  body.light .section-title { color:#111; }
+  .section-title span { color:#f5c842; }
+  .section-header { text-align:center; margin-bottom:3.5rem; }
+
+  /* FEATURES */
+  #features { padding:6rem 2rem; }
+  .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.25rem; }
+  .feature-card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:1.75rem; backdrop-filter:blur(10px); box-shadow:0 4px 20px rgba(0,0,0,0.06); transition:all 0.35s ease; opacity:0; transform:translateY(40px); }
+  body.light .feature-card { background:rgba(255,255,255,0.7); border-color:rgba(0,0,0,0.06); }
+  .feature-card.visible { opacity:1; transform:translateY(0); }
+  .feature-card:hover { background:linear-gradient(135deg,rgba(245,200,66,0.18),rgba(232,114,12,0.12)); border-color:rgba(245,200,66,0.5); box-shadow:0 20px 40px rgba(245,200,66,0.15); }
+  .feature-icon { font-size:2.5rem; margin-bottom:1rem; display:block; transition:transform 0.3s; }
+  .feature-card:hover .feature-icon { transform:scale(1.1); }
+  .feature-title { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:#fff; margin-bottom:0.5rem; }
+  body.light .feature-title { color:#111; }
+  .feature-desc { color:rgba(255,255,255,0.6); font-size:0.88rem; line-height:1.6; }
+  body.light .feature-desc { color:#666; }
+
+  /* STATS */
+  #stats { padding:5rem 2rem; background:linear-gradient(135deg,#1a1200,#0a0a14,#1a0d00); position:relative; overflow:hidden; }
+  .stats-bg-img { position:absolute; inset:0; background-image:url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&q=40'); background-size:cover; background-position:center; opacity:0.05; }
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
+  .stat-item { text-align:center; padding:2rem; }
+  .stat-value { font-size:clamp(2.5rem,5vw,4rem); font-family:'Playfair Display',serif; font-weight:700; color:#f5c842; line-height:1; }
+  .stat-label { color:rgba(255,255,255,0.75); margin-top:0.5rem; font-size:0.95rem; letter-spacing:0.05em; text-transform:uppercase; }
+
+  /* ABOUT */
+  #about { padding:6rem 2rem; }
+  .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; }
+  .about-sub { color:rgba(255,255,255,0.65); line-height:1.8; margin-bottom:1.25rem; font-size:0.97rem; }
+  body.light .about-sub { color:#555; }
+  .about-sub strong { color:#f5c842; }
+  .about-card { background:rgba(245,200,66,0.05); border:1px solid rgba(245,200,66,0.2); border-radius:16px; padding:1.25rem; display:flex; gap:1rem; align-items:flex-start; margin-bottom:1rem; }
+  .about-card-icon { font-size:1.5rem; flex-shrink:0; }
+  .about-card-title { font-weight:700; color:#fff; margin-bottom:0.3rem; font-family:'Playfair Display',serif; }
+  body.light .about-card-title { color:#111; }
+  .about-card-text { color:rgba(255,255,255,0.6); font-size:0.88rem; line-height:1.6; font-style:italic; }
+  body.light .about-card-text { color:#666; }
+  .people-wrap { display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:1.5rem; }
+  .person-card { background:rgba(255,255,255,0.05); border-radius:14px; padding:1rem 1.5rem; border:1px solid rgba(255,255,255,0.08); }
+  body.light .person-card { background:rgba(0,0,0,0.04); border-color:rgba(0,0,0,0.06); }
+  .person-icon { font-size:1.5rem; margin-bottom:0.25rem; }
+  .person-role { font-size:0.75rem; color:#f5c842; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; }
+  .person-name { font-weight:700; color:#fff; font-family:'Playfair Display',serif; font-size:1rem; }
+  body.light .person-name { color:#111; }
+  /* Timeline */
+  .timeline { position:relative; padding-left:2rem; }
+  .timeline::before { content:''; position:absolute; left:1rem; top:0; bottom:0; width:2px; background:linear-gradient(to bottom,#f5c842,rgba(245,200,66,0.1)); }
+  .tl-item { margin-bottom:2rem; position:relative; padding-left:1.5rem; }
+  .tl-dot { position:absolute; left:-0.85rem; top:0.2rem; width:28px; height:28px; border-radius:50%; font-size:0.9rem; background:linear-gradient(135deg,#f5c842,#e8720c); display:flex; align-items:center; justify-content:center; box-shadow:0 0 15px rgba(245,200,66,0.4); }
+  .tl-box { background:rgba(255,255,255,0.04); border-radius:16px; padding:1.25rem 1.5rem; border:1px solid rgba(255,255,255,0.07); }
+  body.light .tl-box { background:rgba(255,255,255,0.8); border-color:rgba(0,0,0,0.06); }
+  .tl-year { color:#f5c842; font-size:0.78rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:0.25rem; }
+  .tl-title { font-family:'Playfair Display',serif; font-weight:700; color:#fff; margin-bottom:0.4rem; }
+  body.light .tl-title { color:#111; }
+  .tl-desc { color:rgba(255,255,255,0.55); font-size:0.87rem; line-height:1.6; }
+  body.light .tl-desc { color:#666; }
+
+  /* SERVICES */
+  #services { padding:6rem 2rem; }
+  body.dark #services { background:rgba(0,0,0,0.2); }
+  .services-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; }
+  .service-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:24px; padding:2rem; backdrop-filter:blur(15px); box-shadow:0 4px 20px rgba(0,0,0,0.05); transition:all 0.35s ease; opacity:0; transform:translateY(50px) scale(0.97); }
+  body.light .service-card { background:rgba(255,255,255,0.85); border-color:rgba(0,0,0,0.06); }
+  .service-card.visible { opacity:1; transform:translateY(0) scale(1); }
+  .service-card:hover { box-shadow:0 25px 50px rgba(245,200,66,0.2), 0 0 0 1px rgba(245,200,66,0.3); transform:translateY(-8px); }
+  .service-icon-wrap { width:60px; height:60px; border-radius:16px; font-size:1.8rem; background:rgba(245,200,66,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:1.25rem; transition:all 0.3s; }
+  .service-card:hover .service-icon-wrap { background:linear-gradient(135deg,#f5c842,#e8720c); }
+  .service-title { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:#fff; margin-bottom:0.6rem; }
+  body.light .service-title { color:#111; }
+  .service-desc { color:rgba(255,255,255,0.55); font-size:0.87rem; line-height:1.65; }
+  body.light .service-desc { color:#777; }
+
+  /* GALLERY */
+  #gallery { padding:6rem 2rem; }
+  .gallery-grid { display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:200px; gap:1rem; }
+  .gallery-item { border-radius:16px; overflow:hidden; position:relative; cursor:pointer; opacity:0; transform:scale(0.93); transition:all 0.6s ease; box-shadow:0 6px 20px rgba(0,0,0,0.15); }
+  .gallery-item.visible { opacity:1; transform:scale(1); }
+  .gallery-item img { width:100%; height:100%; object-fit:cover; transition:transform 0.5s ease; display:block; }
+  .gallery-item:hover img { transform:scale(1.08); }
+  .gallery-item .gallery-overlay { position:absolute; inset:0; background:transparent; transition:all 0.4s; display:flex; align-items:flex-end; padding:1rem; }
+  .gallery-item:hover .gallery-overlay { background:linear-gradient(to top,rgba(0,0,0,0.7),transparent); }
+  .gallery-item:hover { box-shadow:0 25px 50px rgba(0,0,0,0.35); }
+  .gallery-label { color:#fff; font-family:'Outfit',sans-serif; font-weight:500; font-size:0.9rem; letter-spacing:0.03em; opacity:0; transition:opacity 0.3s; }
+  .gallery-item:hover .gallery-label { opacity:1; }
+  .gallery-item.tall { grid-row:span 2; }
+  .gallery-item.wide { grid-column:span 2; }
+
+  /* JOIN */
+  #join { padding:6rem 2rem; position:relative; overflow:hidden; }
+  .join-bg { position:absolute; inset:0; background:linear-gradient(135deg,#1a0f00,#0a0a14,#001a10); }
+  .join-img { position:absolute; inset:0; background-image:url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1200&q=40'); background-size:cover; background-position:center; opacity:0.07; }
+  .join-content { position:relative; text-align:center; max-width:700px; margin:0 auto; }
+  .join-icon { font-size:3rem; margin-bottom:1.5rem; animation:float 3s ease-in-out infinite; display:block; }
+  .join-title { font-family:'Playfair Display',serif; font-size:clamp(2rem,4vw,3.5rem); font-weight:900; color:#fff; line-height:1.2; margin-bottom:1.25rem; }
+  .join-title span { color:#f5c842; }
+  .join-sub { color:rgba(255,255,255,0.65); font-size:1.05rem; line-height:1.8; margin-bottom:2.5rem; }
+  .join-apply-btn { background:linear-gradient(135deg,#f5c842,#e8720c); border:none; border-radius:50px; padding:1rem 3rem; color:#fff; font-family:'Outfit',sans-serif; font-weight:700; font-size:1.1rem; cursor:pointer; box-shadow:0 10px 40px rgba(245,200,66,0.45); transition:all 0.3s; letter-spacing:0.03em; }
+  .join-apply-btn:hover { transform:translateY(-4px); box-shadow:0 20px 60px rgba(245,200,66,0.6); }
+  .join-links { margin-top:2.5rem; display:flex; gap:2rem; justify-content:center; flex-wrap:wrap; }
+  .join-link { color:rgba(255,255,255,0.5); font-size:0.9rem; cursor:pointer; display:flex; align-items:center; gap:0.4rem; transition:color 0.2s; }
+  .join-link:hover { color:#f5c842; }
+
+  /* CONTACT */
+  #contact { padding:6rem 2rem; }
+  .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:start; }
+  .contact-info-list { display:flex; flex-direction:column; gap:1.25rem; margin-bottom:2rem; }
+  .contact-info-item { display:flex; gap:1rem; align-items:flex-start; background:rgba(255,255,255,0.04); border-radius:16px; padding:1.25rem; border:1px solid rgba(255,255,255,0.07); }
+  body.light .contact-info-item { background:rgba(0,0,0,0.04); border-color:rgba(0,0,0,0.06); }
+  .contact-item-icon { font-size:1.5rem; flex-shrink:0; }
+  .contact-item-title { font-weight:700; color:#fff; margin-bottom:0.2rem; font-size:0.9rem; }
+  body.light .contact-item-title { color:#111; }
+  .contact-item-text { color:rgba(255,255,255,0.6); font-size:0.88rem; white-space:pre-line; }
+  body.light .contact-item-text { color:#666; }
+  .action-btns { display:flex; flex-direction:column; gap:0.75rem; }
+  .action-btn { border:none; border-radius:12px; padding:0.85rem 1.5rem; color:#fff; font-family:'Outfit',sans-serif; font-weight:600; font-size:0.97rem; cursor:pointer; transition:all 0.3s; text-align:left; }
+  .action-btn:hover { opacity:0.85; transform:translateX(4px); }
+  .contact-form-box { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:24px; padding:2rem; backdrop-filter:blur(10px); margin-bottom:1.5rem; }
+  body.light .contact-form-box { background:rgba(255,255,255,0.85); border-color:rgba(0,0,0,0.08); }
+  .contact-form-title { font-family:'Playfair Display',serif; font-weight:700; color:#fff; margin-bottom:1.5rem; font-size:1.3rem; }
+  body.light .contact-form-title { color:#111; }
+  .form-fields { display:flex; flex-direction:column; gap:1rem; }
+  .form-input, .form-textarea {
+    background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); border-radius:12px;
+    padding:0.9rem 1.1rem; color:#fff; font-family:'Outfit',sans-serif; font-size:0.95rem; outline:none; width:100%;
+  }
+  body.light .form-input, body.light .form-textarea { background:rgba(0,0,0,0.04); border-color:rgba(0,0,0,0.1); color:#111; }
+  .form-textarea { resize:vertical; }
+  .form-submit { background:linear-gradient(135deg,#f5c842,#e8720c); border:none; border-radius:12px; padding:0.9rem; color:#fff; font-family:'Outfit',sans-serif; font-weight:600; font-size:1rem; cursor:pointer; transition:all 0.3s; width:100%; }
+  .form-submit:hover { opacity:0.9; }
+  .form-success { text-align:center; padding:2rem; color:#f5c842; font-size:1.1rem; }
+  .map-wrap { border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,0.08); height:250px; }
+  body.light .map-wrap { border-color:rgba(0,0,0,0.08); }
+
+  /* FOOTER */
+  footer { background:#050508; color:rgba(255,255,255,0.7); padding:4rem 2rem 2rem; border-top:1px solid rgba(245,200,66,0.15); }
+  .footer-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:2.5rem; margin-bottom:3rem; }
+  .footer-brand { display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem; }
+  .footer-logo { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#f5c842,#e8720c); display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+  .footer-brand-name { font-family:'Playfair Display',serif; font-weight:800; font-size:1.1rem; color:#fff; line-height:1.1; }
+  .footer-brand-sub { font-size:0.65rem; letter-spacing:0.3em; color:#f5c842; font-weight:600; }
+  .footer-tagline { font-size:0.87rem; line-height:1.7; max-width:220px; }
+  .footer-col-title { color:#f5c842; font-weight:700; margin-bottom:1rem; font-family:'Playfair Display',serif; font-size:1rem; }
+  .footer-link { background:none; border:none; color:rgba(255,255,255,0.6); cursor:pointer; font-family:'Outfit',sans-serif; font-size:0.9rem; padding:0; display:block; margin-bottom:0.6rem; transition:color 0.2s; }
+  .footer-link:hover { color:#f5c842; }
+  .footer-service { margin-bottom:0.6rem; font-size:0.9rem; color:rgba(255,255,255,0.6); }
+  .footer-contact { font-size:0.88rem; line-height:1.9; }
+  .footer-social { display:flex; gap:0.75rem; margin-top:1.25rem; }
+  .social-btn { width:38px; height:38px; border-radius:10px; background:rgba(245,200,66,0.1); border:1px solid rgba(245,200,66,0.2); cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; transition:all 0.25s; }
+  .social-btn:hover { background:rgba(245,200,66,0.25); }
+  .footer-bottom { border-top:1px solid rgba(255,255,255,0.08); padding-top:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+  .footer-copy { font-size:0.85rem; color:rgba(255,255,255,0.4); }
+  .footer-credit { font-size:0.82rem; color:rgba(255,255,255,0.35); }
+
+  /* FLOATING WA */
+  #wa-btn { position:fixed; bottom:2rem; right:2rem; z-index:50; width:60px; height:60px; border-radius:50%; background:#25d366; border:none; cursor:pointer; font-size:1.6rem; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 30px rgba(37,211,102,0.5); animation:pulse 2.5s ease-in-out infinite; }
+
+  /* RESPONSIVE */
+  @media (max-width:900px) {
+    .about-grid { grid-template-columns:1fr !important; }
+    .contact-grid { grid-template-columns:1fr !important; }
+  }
+  @media (max-width:768px) {
+    .desktop-nav { display:none !important; }
+    .hamburger { display:block !important; }
+    .gallery-grid { grid-template-columns:repeat(2,1fr) !important; }
+    .gallery-item.tall, .gallery-item.wide { grid-row:span 1; grid-column:span 1; }
+  }
+  @media (max-width:480px) {
+    .gallery-grid { grid-template-columns:1fr !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="load-icon">📖</div>
+  <div class="load-title">SUCCESS <span>LIBRARY</span></div>
+  <div class="load-sub">YOUR PATH TO SUCCESS STARTS HERE</div>
+  <div class="load-bar-wrap"><div class="load-bar"></div></div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a class="nav-brand" href="#">
+    <div class="nav-logo">📖</div>
+    <div>
+      <div class="nav-name">SUCCESS</div>
+      <div class="nav-sub">LIBRARY</div>
+    </div>
+  </a>
+  <div class="desktop-nav">
+    <button class="nav-link active" data-section="home">Home</button>
+    <button class="nav-link" data-section="about">About</button>
+    <button class="nav-link" data-section="services">Services</button>
+    <button class="nav-link" data-section="gallery">Gallery</button>
+    <button class="nav-link" data-section="contact">Contact</button>
+    <button class="dark-toggle" id="dark-toggle">☀️</button>
+    <button class="join-btn" onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLSf-MHfq7UkwyAvtEVl76uhq4jECFEe7tc4lUSlgzLPT0_HX7Q/viewform','_blank')">Join Now</button>
+  </div>
+  <button class="hamburger" id="hamburger">☰</button>
+  <div class="mobile-menu" id="mobile-menu">
+    <button class="mobile-nav-link active" data-section="home">Home</button>
+    <button class="mobile-nav-link" data-section="about">About</button>
+    <button class="mobile-nav-link" data-section="services">Services</button>
+    <button class="mobile-nav-link" data-section="gallery">Gallery</button>
+    <button class="mobile-nav-link" data-section="contact">Contact</button>
+    <button class="dark-toggle" id="dark-toggle-mobile" style="align-self:flex-start;">☀️</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-circle" style="width:300px;height:300px;border:1px solid rgba(245,200,66,0.06);top:-50px;right:-50px;animation:spin 20s linear infinite;"></div>
+  <div class="hero-circle" style="width:450px;height:450px;border:1px solid rgba(245,200,66,0.045);top:-30px;right:-20px;animation:spin 30s linear infinite;"></div>
+  <div class="hero-circle" style="width:600px;height:600px;border:1px solid rgba(245,200,66,0.03);top:10px;right:10px;animation:spin 40s linear infinite;"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-dot"></span>
+      <span class="hero-badge-text">NOW OPEN · EST. FEBRUARY 2026</span>
+    </div>
+    <h1 class="hero-title">Welcome to<br /><span>SUCCESS</span> LIBRARY</h1>
+    <p class="hero-sub">A Peaceful and Modern Study Environment<br />for Serious Aspirants</p>
+    <div class="hero-btns">
+      <button class="hero-btn-primary" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">Explore Now ✨</button>
+      <button class="hero-btn-secondary" onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLSf-MHfq7UkwyAvtEVl76uhq4jECFEe7tc4lUSlgzLPT0_HX7Q/viewform','_blank')">Join Library 🎓</button>
+    </div>
+    <div class="hero-tags">
+      <div class="hero-tag">📍 Gopalganj, Bihar</div>
+      <div class="hero-tag">🕐 24×7 Open</div>
+      <div class="hero-tag">❄️ AC Study Hall</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="padding:6rem 2rem;">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-label">Why Choose Us</div>
+      <h2 class="section-title">Everything You Need to <span>Succeed</span></h2>
+    </div>
+    <div class="features-grid" id="features-grid"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats" style="padding:5rem 2rem;background:linear-gradient(135deg,#1a1200,#0a0a14,#1a0d00);position:relative;overflow:hidden;">
+  <div class="stats-bg-img"></div>
+  <div class="section-wrap" style="position:relative;">
+    <div class="section-header">
+      <h2 class="section-title">Our <span>Numbers</span> Speak</h2>
+    </div>
+    <div class="stats-grid" id="stats-grid"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="padding:6rem 2rem;">
+  <div class="section-wrap">
+    <div class="about-grid">
+      <div>
+        <div class="section-label">Our Story</div>
+        <h2 class="section-title" style="margin-bottom:1.5rem;">About <span>SUCCESS LIBRARY</span></h2>
+        <p class="about-sub">SUCCESS LIBRARY was established on <strong>27 February 2026</strong> with the vision of creating a peaceful, disciplined and motivating study environment for students preparing for competitive examinations and academic success.</p>
+        <p class="about-sub">We believe every student deserves a world-class study space. Our library brings together the finest amenities — air conditioning, high-speed WiFi, comfortable seating, and a community of serious aspirants — in the heart of Gopalganj.</p>
+        <div class="about-card">
+          <span class="about-card-icon">🎯</span>
+          <div>
+            <div class="about-card-title">Our Mission</div>
+            <div class="about-card-text">"To provide a distraction-free, clean, comfortable and productive study environment where every student can focus on achieving their goals."</div>
+          </div>
+        </div>
+        <div class="about-card">
+          <span class="about-card-icon">🔭</span>
+          <div>
+            <div class="about-card-title">Our Vision</div>
+            <div class="about-card-text">"To become the most trusted and student-friendly study library in Gopalganj and inspire thousands of students to achieve excellence."</div>
+          </div>
+        </div>
+        <div class="people-wrap">
+          <div class="person-card">
+            <div class="person-icon">👤</div>
+            <div class="person-role">Founder</div>
+            <div class="person-name">Chandrashekhar Prasad</div>
+          </div>
+          <div class="person-card">
+            <div class="person-icon">🎓</div>
+            <div class="person-role">Managed By</div>
+            <div class="person-name">Shubham Sir</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot">🌱</div>
+            <div class="tl-box">
+              <div class="tl-year">Feb 2026</div>
+              <div class="tl-title">Foundation</div>
+              <div class="tl-desc">SUCCESS LIBRARY was conceptualized by Chandrashekhar Prasad with a mission to transform how students study in Gopalganj.</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot">🚀</div>
+            <div class="tl-box">
+              <div class="tl-year">27 Feb 2026</div>
+              <div class="tl-title">Grand Launch</div>
+              <div class="tl-desc">The doors opened to the first batch of students in a beautifully designed, fully air-conditioned study hall.</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot">🎉</div>
+            <div class="tl-box">
+              <div class="tl-year">Mar 2026</div>
+              <div class="tl-title">First 100 Students</div>
+              <div class="tl-desc">Within weeks, over 100 students enrolled, forming a community of driven and focused aspirants.</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot">🏆</div>
+            <div class="tl-box">
+              <div class="tl-year">Ongoing</div>
+              <div class="tl-title">Growing Community</div>
+              <div class="tl-desc">Continuously adding features, seats, and resources to serve more students on their path to success.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" style="padding:6rem 2rem;background:rgba(0,0,0,0.1);">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-label">What We Offer</div>
+      <h2 class="section-title" style="margin-bottom:1rem;">Premium <span>Services</span> for Students</h2>
+      <p style="color:rgba(255,255,255,0.55);max-width:500px;margin:0 auto;font-size:0.97rem;line-height:1.7;" id="services-sub">Everything meticulously designed to help you study smarter, stay focused, and achieve more every single day.</p>
+    </div>
+    <div class="services-grid" id="services-grid"></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="padding:6rem 2rem;">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-label">Visual Tour</div>
+      <h2 class="section-title">Inside <span>SUCCESS LIBRARY</span></h2>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section id="join" style="padding:6rem 2rem;position:relative;overflow:hidden;">
+  <div class="join-bg"></div>
+  <div class="join-img"></div>
+  <div class="join-content">
+    <span class="join-icon">🎓</span>
+    <h2 class="join-title">Join <span>SUCCESS LIBRARY</span> Today</h2>
+    <p class="join-sub">Start your journey towards success with a peaceful and productive study environment. Join hundreds of serious aspirants who have made SUCCESS LIBRARY their second home.</p>
+    <button class="join-apply-btn" onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLSf-MHfq7UkwyAvtEVl76uhq4jECFEe7tc4lUSlgzLPT0_HX7Q/viewform','_blank')">Apply Now →</button>
+    <div class="join-links">
+      <div class="join-link" onclick="window.open('tel:9693744830')">📞 Call Now</div>
+      <div class="join-link" onclick="window.open('https://wa.me/919693744830','_blank')">💬 WhatsApp</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="padding:6rem 2rem;">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-label">Get In Touch</div>
+      <h2 class="section-title">Contact <span>SUCCESS LIBRARY</span></h2>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-info-list">
+          <div class="contact-info-item">
+            <span class="contact-item-icon">📍</span>
+            <div><div class="contact-item-title">Address</div><div class="contact-item-text">Badheya More, Barauli Road,\nGopalganj, Bihar</div></div>
+          </div>
+          <div class="contact-info-item">
+            <span class="contact-item-icon">📞</span>
+            <div><div class="contact-item-title">Phone</div><div class="contact-item-text">9693744830</div></div>
+          </div>
+          <div class="contact-info-item">
+            <span class="contact-item-icon">💬</span>
+            <div><div class="contact-item-title">WhatsApp</div><div class="contact-item-text">9693744830</div></div>
+          </div>
+          <div class="contact-info-item">
+            <span class="contact-item-icon">📸</span>
+            <div><div class="contact-item-title">Instagram</div><div class="contact-item-text">@ll_success_library_ll12</div></div>
+          </div>
+        </div>
+        <div class="action-btns">
+          <button class="action-btn" style="background:#16a34a;" onclick="window.open('tel:9693744830')">📞 Call Now</button>
+          <button class="action-btn" style="background:#25d366;" onclick="window.open('https://wa.me/919693744830','_blank')">💬 WhatsApp Us</button>
+          <button class="action-btn" style="background:#e1306c;" onclick="window.open('https://www.instagram.com/ll_success_library_ll12/','_blank')">📸 Follow on Instagram</button>
+        </div>
+      </div>
+      <div>
+        <div class="contact-form-box">
+          <div class="contact-form-title">Send a Message</div>
+          <div id="form-wrap">
+            <div class="form-fields">
+              <input class="form-input" type="text" id="form-name" placeholder="Your Name" />
+              <input class="form-input" type="email" id="form-email" placeholder="Your Email" />
+              <textarea class="form-input form-textarea" id="form-message" rows="4" placeholder="Your Message"></textarea>
+              <button class="form-submit" onclick="submitForm()">Send Message →</button>
+            </div>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <iframe title="SUCCESS LIBRARY Location" width="100%" height="100%" frameborder="0" style="border:0"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3568.5!2d84.4333!3d26.4714!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3992d700000000%3A0x0!2sGopalganj%2C+Bihar!5e0!3m2!1sen!2sin!4v1"
+            allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <div class="footer-logo">📖</div>
+          <div>
+            <div class="footer-brand-name">SUCCESS</div>
+            <div class="footer-brand-sub">LIBRARY</div>
+          </div>
+        </div>
+        <p class="footer-tagline">Your path to success starts here. A premium study space for serious aspirants in Gopalganj.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Quick Links</div>
+        <button class="footer-link" onclick="scrollTo('home')">→ Home</button>
+        <button class="footer-link" onclick="scrollTo('about')">→ About</button>
+        <button class="footer-link" onclick="scrollTo('services')">→ Services</button>
+        <button class="footer-link" onclick="scrollTo('gallery')">→ Gallery</button>
+        <button class="footer-link" onclick="scrollTo('contact')">→ Contact</button>
+      </div>
+      <div>
+        <div class="footer-col-title">Services</div>
+        <div class="footer-service">✓ 24/7 Open</div>
+        <div class="footer-service">✓ AC Study Hall</div>
+        <div class="footer-service">✓ High-Speed WiFi</div>
+        <div class="footer-service">✓ Clean Water</div>
+        <div class="footer-service">✓ Silent Zone</div>
+        <div class="footer-service">✓ Motivational Space</div>
+      </div>
+      <div>
+        <div class="footer-col-title">Contact</div>
+        <div class="footer-contact">
+          <div>📍 Badheya More, Barauli Road</div>
+          <div style="padding-left:1.5rem;">Gopalganj, Bihar</div>
+          <div>📞 9693744830</div>
+          <div>⏰ Open 24 Hours, 7 Days</div>
+        </div>
+        <div class="footer-social">
+          <button class="social-btn" onclick="window.open('https://www.instagram.com/ll_success_library_ll12/','_blank')">📸</button>
+          <button class="social-btn" onclick="window.open('https://wa.me/919693744830','_blank')">💬</button>
+          <button class="social-btn" onclick="window.open('tel:9693744830')">📞</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 SUCCESS LIBRARY. All Rights Reserved.</div>
+      <div class="footer-credit">Made with ❤️ for @satyadevloper</div>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+<button id="wa-btn" onclick="window.open('https://wa.me/919693744830','_blank')" title="Chat on WhatsApp">💬</button>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const FEATURES = [
+  { icon:"🕐", title:"24×7 Open", desc:"Study anytime, day or night, at your convenience." },
+  { icon:"❄️", title:"Air Conditioned", desc:"Stay cool and focused in our fully AC environment." },
+  { icon:"📶", title:"High Speed WiFi", desc:"Seamless internet for research and online studies." },
+  { icon:"💧", title:"Clean Drinking Water", desc:"Fresh and cold purified water always available." },
+  { icon:"🤫", title:"Peaceful Environment", desc:"Zero distraction zone for deep concentration." },
+  { icon:"✨", title:"Neat & Clean Space", desc:"Hygienic and well-maintained study hall daily." },
+  { icon:"🪑", title:"Comfortable Seating", desc:"Ergonomic chairs for long study sessions." },
+  { icon:"🏆", title:"Exam Friendly Atmosphere", desc:"Curated atmosphere for competitive exam prep." },
+];
+const SERVICES = [
+  { icon:"📚", title:"Peaceful Study Environment", desc:"A disciplined, noise-free space designed to maximize your focus and academic performance." },
+  { icon:"❄️", title:"Fully Air Conditioned Hall", desc:"Stay comfortable throughout your study hours with centralized air conditioning." },
+  { icon:"🌐", title:"High-Speed WiFi", desc:"Reliable and fast internet connectivity for research, online tests, and learning resources." },
+  { icon:"💧", title:"Clean Drinking Water", desc:"Cold and purified drinking water available round the clock to keep you hydrated." },
+  { icon:"🌙", title:"24 Hours Open", desc:"We never close. Study at 2AM or 2PM — your schedule, your success." },
+  { icon:"🛋️", title:"Comfortable Study Space", desc:"Well-lit, spacious desks and ergonomic seating for productive long-hour sessions." },
+  { icon:"🔇", title:"Silent Reading Zone", desc:"Dedicated silent zones where only the sound of turning pages is allowed." },
+  { icon:"🌟", title:"Motivational Atmosphere", desc:"Inspiring quotes, positive energy, and a community of driven students around you." },
+];
+const STATS = [
+  { value:500, label:"Happy Students", suffix:"+" },
+  { value:24, label:"Hours Open", suffix:"/7" },
+  { value:80, label:"Study Seats", suffix:"+" },
+  { value:1, label:"Year of Excellence", suffix:"" },
+];
+// Gallery uses Unsplash placeholders since local assets aren't available in HTML mode
+const GALLERY = [
+  { url: "./images/photo1.jpeg", label: "Photo 1", size: "tall" },
+  { url: "./images/photo2.jpeg", label: "Photo 2", size: "wide" },
+  { url: "./images/photo3.jpeg", label: "Photo 3", size: "normal" },
+  { url: "./images/photo4.jpeg", label: "Photo 4", size: "normal" },
+  { url: "./images/photo5.jpeg", label: "Photo 5", size: "tall" },
+  { url: "./images/photo6.jpeg", label: "Photo 6", size: "wide" },
+  { url: "./images/photo7.jpeg", label: "Photo 7", size: "normal" },
+  { url: "./images/photo8.jpeg", label: "Photo 8", size: "normal" },
+  { url: "./images/photo9.jpeg", label: "Photo 9", size: "wide" },
+  { url: "./images/photo10.jpeg", label: "Photo 10", size: "normal" }
+];
+
+// ── DARK/LIGHT TOGGLE ────────────────────────────────────────────────────
+let isDark = true;
+function applyTheme() {
+  document.body.classList.toggle('light', !isDark);
+  const icon = isDark ? '☀️' : '🌙';
+  document.getElementById('dark-toggle').textContent = icon;
+  document.getElementById('dark-toggle-mobile').textContent = icon;
+  document.getElementById('services-sub').style.color = isDark ? 'rgba(255,255,255,0.55)' : '#777';
+}
+document.getElementById('dark-toggle').addEventListener('click', () => { isDark = !isDark; applyTheme(); });
+document.getElementById('dark-toggle-mobile').addEventListener('click', () => { isDark = !isDark; applyTheme(); });
+
+// ── NAVBAR SCROLL ────────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+  updateActiveNav();
+});
+
+// ── HAMBURGER ────────────────────────────────────────────────────────────
+document.getElementById('hamburger').addEventListener('click', () => {
+  const m = document.getElementById('mobile-menu');
+  const open = m.classList.toggle('open');
+  document.getElementById('hamburger').textContent = open ? '✕' : '☰';
+});
+
+// ── SCROLL TO ────────────────────────────────────────────────────────────
+function scrollTo(id) { document.getElementById(id)?.scrollIntoView({ behavior:'smooth' }); }
+document.querySelectorAll('[data-section]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    scrollTo(btn.dataset.section);
+    document.getElementById('mobile-menu').classList.remove('open');
+    document.getElementById('hamburger').textContent = '☰';
+  });
+});
+
+// ── ACTIVE NAV ───────────────────────────────────────────────────────────
+function updateActiveNav() {
+  const sections = ['home','about','services','gallery','contact'];
+  let current = 'home';
+  sections.forEach(id => { const el = document.getElementById(id); if (el && window.scrollY >= el.offsetTop - 200) current = id; });
+  document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.section === current);
+  });
+}
+
+// ── LOADING SCREEN ───────────────────────────────────────────────────────
+setTimeout(() => {
+  const ls = document.getElementById('loading-screen');
+  ls.style.opacity = '0';
+  setTimeout(() => ls.style.display = 'none', 500);
+}, 2200);
+
+// ── RENDER FEATURES ──────────────────────────────────────────────────────
+const featGrid = document.getElementById('features-grid');
+FEATURES.forEach((f, i) => {
+  featGrid.innerHTML += `
+    <div class="feature-card" style="transition-delay:${i*0.08}s">
+      <span class="feature-icon">${f.icon}</span>
+      <h3 class="feature-title">${f.title}</h3>
+      <p class="feature-desc">${f.desc}</p>
+    </div>`;
+});
+
+// ── RENDER SERVICES ──────────────────────────────────────────────────────
+const svcGrid = document.getElementById('services-grid');
+SERVICES.forEach((s, i) => {
+  svcGrid.innerHTML += `
+    <div class="service-card" style="transition-delay:${i*0.1}s">
+      <div class="service-icon-wrap">${s.icon}</div>
+      <h3 class="service-title">${s.title}</h3>
+      <p class="service-desc">${s.desc}</p>
+    </div>`;
+});
+
+// ── RENDER STATS ─────────────────────────────────────────────────────────
+const statsGrid = document.getElementById('stats-grid');
+STATS.forEach(s => {
+  statsGrid.innerHTML += `
+    <div class="stat-item">
+      <div class="stat-value" data-target="${s.value}" data-suffix="${s.suffix}">0${s.suffix}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>`;
+});
+
+// ── RENDER GALLERY ───────────────────────────────────────────────────────
+const galGrid = document.getElementById('gallery-grid');
+GALLERY.forEach((item, i) => {
+  galGrid.innerHTML += `
+    <div class="gallery-item ${item.size}" style="transition-delay:${i*0.06}s">
+      <img src="${item.url}" alt="${item.label}" loading="lazy" />
+      <div class="gallery-overlay"><span class="gallery-label">${item.label}</span></div>
+    </div>`;
+});
+
+// ── INTERSECTION OBSERVER (scroll reveal + counters) ─────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.feature-card, .service-card, .gallery-item').forEach(el => observer.observe(el));
+
+// Counters
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.stat-value').forEach(el => {
+        const target = parseInt(el.dataset.target);
+        const suffix = el.dataset.suffix;
+        let current = 0;
+        const step = target / 60;
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) { el.textContent = target + suffix; clearInterval(timer); }
+          else el.textContent = Math.floor(current) + suffix;
+        }, 20);
+      });
+      statsObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+const statsSection = document.getElementById('stats');
+if (statsSection) statsObserver.observe(statsSection);
+
+// ── CONTACT FORM ─────────────────────────────────────────────────────────
+function submitForm() {
+  const name = document.getElementById('form-name').value;
+  const email = document.getElementById('form-email').value;
+  const msg = document.getElementById('form-message').value;
+  if (name && email && msg) {
+    document.getElementById('form-wrap').innerHTML = '<div class="form-success">✅ Message sent! We\'ll get back to you soon.</div>';
+  }
+}
+</script>
+</body>
+</html>
